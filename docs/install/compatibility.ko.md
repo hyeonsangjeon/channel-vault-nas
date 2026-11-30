@@ -37,6 +37,38 @@ Docker Hub와 GHCR 이미지 모두 로그인 없이 받을 수 있습니다.
 `0.3.1` 멀티 아키텍처 manifest는 `linux/amd64`와 `linux/arm64`에서
 확인했습니다.
 
+## 1분 자동 호환성 점검 스크립트
+
+`compose.release.yml` 스택을 이미 실행했다면 NAS나 Docker 호스트에서
+[`scripts/verify-nas-compat.sh`](https://github.com/hyeonsangjeon/channel-vault-nas/blob/main/scripts/verify-nas-compat.sh)
+스크립트를 실행해 Compose 설정, 웹 루트(`/`), `/api/health`를 확인하고
+[Discussion #7](https://github.com/hyeonsangjeon/channel-vault-nas/discussions/7)에
+바로 붙여 넣을 수 있는 민감정보 제거 마크다운 리포트를 만들 수 있습니다.
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/hyeonsangjeon/channel-vault-nas/main/scripts/verify-nas-compat.sh
+chmod +x verify-nas-compat.sh
+./verify-nas-compat.sh \
+  --compose-file compose.release.yml \
+  --host-label "Synology DS920+ / DSM 7.2" \
+  --install-path "Synology Container Manager"
+```
+
+주요 옵션:
+
+- `--web-url http://127.0.0.1:5173`: 다른 로컬 포트나 URL을 점검합니다(기본값은
+  `CVN_WEB_PORT`, `5173`). 환경 변수에 `CVN_AUTH_TOKEN`이 있으면 Bearer 헤더로
+  전달하되 출력에는 남기지 않습니다.
+- `--check-manifests`: `docker manifest inspect`로 배포된 API와 웹 이미지의
+  `linux/amd64` 및 `linux/arm64` manifest를 함께 확인합니다.
+- `--dry-run`: 실행 중인 HTTP 엔드포인트나 Docker Hub에 연결하지 않고
+  `compose.release.yml` 문법과 릴리스 버전만 확인합니다.
+- `--json`: 민감정보가 제거된 마크다운 리포트를 포함한 JSON 요약으로
+  출력합니다.
+
+스크립트는 호스트명과 호스트 경로를 제외하고 IP 주소, URL, 토큰을 출력 전에
+자동으로 가립니다. 그래도 게시하기 전에 출력 내용을 한 번 더 확인하세요.
+
 ## 최소 실행 조건
 
 - Compose v2를 지원하는 Docker Engine(권장), 또는 구형 Synology 패키지의

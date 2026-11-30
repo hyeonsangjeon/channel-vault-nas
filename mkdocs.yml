@@ -85,6 +85,7 @@ plugins:
             Product tour: 화면 둘러보기
             archive.txt import: archive.txt 가져오기
             Bring an existing archive: 기존 아카이브 가져오기
+            Subtitle search & MCP (opt-in): 자막 검색 & MCP (선택)
             Reference: 레퍼런스
             Runtime flags: 런타임 플래그
             Filesystem contract: 파일시스템 규칙
@@ -165,6 +166,7 @@ nav:
       - Product tour: usage/product-tour.md
       - archive.txt import: usage/archive-txt.md
       - Bring an existing archive: usage/migrate-existing-archive.md
+      - Subtitle search & MCP (opt-in): usage/transcript-mcp.md
   - Reference:
       - Overview: reference/index.md
       - Runtime flags: reference/runtime-flags.md

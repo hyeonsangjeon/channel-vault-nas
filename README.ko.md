@@ -64,7 +64,22 @@ Channel Vault는 미디어 재생기가 아니라 **아카이브 운영 콘솔**
 | --- | --- |
 | 재생과 큰 커뮤니티를 갖춘 완성형 미디어 서버 | [TubeArchivist](https://github.com/tubearchivist/tubearchivist) |
 | 단순하고 성숙한 구독 다운로더 | [Pinchflat](https://github.com/kieraneglin/pinchflat) |
+| 모바일 공유와 내장 HTTP MCP 컬렉션이 있는 단발 URL·플레이리스트 다운로드 큐 | [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) |
 | **기존 미디어를 재사용하고 `archive.txt` 판단을 보여주며, 원본 목록에서 확인되지 않는 저장 영상을 알려주는 디스크 우선 채널 아카이빙** | **Channel Vault NAS** |
+
+### `youtube-dl-nas`와 무엇이 다른가요?
+
+두 프로젝트는 같은 제작자가 만든 **상호 보완형 자매 도구**입니다. 한 대의
+NAS에 함께 두고, 스마트폰에서 보낸 단발 URL은 `youtube-dl-nas`로 받고 장기
+채널 아카이브는 Channel Vault NAS에 맡길 수 있습니다.
+
+| 구분 | [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) | **Channel Vault NAS** |
+| --- | --- | --- |
+| **핵심 흐름** | 단일 URL·플레이리스트 다운로드 큐 | 채널 단위 정기 증분 아카이빙 |
+| **빠른 수집·모바일** | Android PWA/HTTP Shortcut, iOS Smart Share v2, 데스크톱 북마클릿 | 아카이브 운영 콘솔(채널 등록 후 자동 백업) |
+| **상태·복구 방식** | 파일 기반 JSON 상태 + 마운트 `/downfolder` 스캔(DB 불필요) | 디스크 우선 NAS 폴더 + `archive.txt` 재사용 + 재구축 가능한 SQLite 색인 |
+| **원본 변화 추적** | 중복 방지 및 다운로드 기록 | **보존 감시(Preservation Watch)** 및 CSV/NDJSON 매니페스트 내보내기 |
+| **자막 검색 & AI/MCP** | 마운트 자막 구문 검색 내장 + 내장 HTTP MCP 컬렉션 | 선택형 로컬 Whisper/MLX SQLite FTS5 색인기 + 읽기 전용 stdio MCP 애드온(`addons/transcript-mcp/`) |
 
 자세한 비교: [나에게 맞을까요?](docs/about/comparison.ko.md)
 
@@ -138,9 +153,30 @@ Synology/QNAP 설치는 [한국어 NAS 설치
 아직 다중 사용자 계정과 지원되는 쿠키/비공개 영상 흐름은 없습니다. 저작권과
 서비스 이용약관을 준수하고, 소유하거나 보관 권한이 있는 콘텐츠에 사용하세요.
 
+## 선택형 애드온: 로컬 자막 검색 & MCP (`addons/transcript-mcp/`)
+
+보관한 채널 영상의 자막을 전문 검색하거나 Claude Desktop, GitHub Copilot CLI,
+Cursor에서 타임스탬프 인용과 함께 조회하고 싶을 때 선택적으로 연결할 수
+있습니다.
+
+- **100% 선택형(opt-in).** 기본 NAS Docker 이미지(`channel-vault-nas-api`,
+  `channel-vault-nas-web`)에는 ML 의존성이 전혀 들어가지 않으며
+  `metadata/app.db`도 건드리지 않습니다.
+- **기존 사이드카 우선, 로컬 전사는 선택.** 이미 있는 `yt-dlp` `.vtt`/`.srt`
+  사이드카는 외부 파이썬 패키지 없이 바로 색인합니다. 자막이 없는 영상만
+  선택적으로 Apple Silicon MLX(`mlx-whisper`), Linux NAS
+  CPU/CUDA(`faster-whisper`), 또는 외부 `whisper-cli`로 로컬 전사할 수
+  있습니다.
+- **읽기 전용 stdio MCP 서버.** 전용 `metadata/transcripts.db` SQLite FTS5
+  색인 위에서 `cvn-transcript mcp`가 5개의 읽기 전용 도구와 타임스탬프 인용을
+  제공하며, 네트워크 포트를 열지 않고 `downfolder/`에도 접근하지 않습니다.
+
+설치 및 클라이언트 연결 가이드: [자막 검색 & MCP (선택)](docs/usage/transcript-mcp.ko.md)
+
 ## 링크
 
 - [한국어 사용 매뉴얼](https://hyeonsangjeon.github.io/channel-vault-nas/ko/)
+- [자막 검색 & MCP 가이드 (선택)](docs/usage/transcript-mcp.ko.md)
 - [Docker Hub API 이미지](https://hub.docker.com/r/modenaf360/channel-vault-nas-api)
 - [Docker Hub Web 이미지](https://hub.docker.com/r/modenaf360/channel-vault-nas-web)
 - [릴리스](https://github.com/hyeonsangjeon/channel-vault-nas/releases)

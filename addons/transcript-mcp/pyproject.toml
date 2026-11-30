@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cvn-transcript-mcp"
+version = "0.1.0"
+description = "Local-first transcript indexing and MCP query addon for Channel Vault NAS"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+mlx = ["mlx-whisper>=0.4.0"]
+faster-whisper = ["faster-whisper>=1.1.0"]
+dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
+
+[project.scripts]
+cvn-transcript = "cvn_transcript_mcp.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

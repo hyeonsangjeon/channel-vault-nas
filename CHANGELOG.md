@@ -22,6 +22,12 @@ The project is actively developed and out of alpha. Dates use Korea Standard Tim
 - Automatically sync both Docker Hub image descriptions from the repository
   and verify the published text, keeping image examples and release links current.
   Use a separate description token without changing image-publishing credentials.
+- Added `youtube-dl-nas` vs. `Channel Vault NAS` role comparison tables and
+  sibling cross-links across the English/Korean READMEs, workflow comparison
+  pages, and Docker Hub description.
+- Refreshed stale `0.1.0-alpha.3` version references on public SEO and metadata
+  surfaces (`docs/llms.txt`, `overrides/main.html`, and
+  `docs/assets/readme-hero.svg`) to `0.3.1`.
 
 ### Added
 
@@ -29,6 +35,19 @@ The project is actively developed and out of alpha. Dates use Korea Standard Tim
   `yt-dlp`/`ffprobe`, fresh SQLite indexes, and archive hashes. CI and release
   image checks run it without touching deployment data. YouTube verification is
   a separate opt-in check using an authorized short video.
+- Opt-in local Whisper/MLX subtitle SQLite FTS5 indexing and read-only stdio MCP
+  search server add-on (`addons/transcript-mcp/`, `compose.transcript-mcp.yml`,
+  and English/Korean guides `docs/usage/transcript-mcp.md` and
+  `docs/usage/transcript-mcp.ko.md`). Core NAS Docker images keep zero ML
+  dependencies and `metadata/app.db` remains untouched.
+- `scripts/verify-nas-compat.sh` for reproducible, redacted NAS compatibility
+  verification and copy-pasteable Discussion #7 reports.
+
+### Removed
+
+- Removed internal root working documents (`STAR-CONVERSION-FEEDBACK.md` and
+  `2026-08-12-fastapi-full-stack-fastapi-template-application-guide.md`); the
+  public MIT attribution ledger remains in `CONTRIBUTING.md`.
 
 ## 0.3.1 - 2026-09-24
 
