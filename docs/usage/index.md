@@ -64,6 +64,15 @@ flowchart LR
 
     [:octicons-arrow-right-24: Migration guide](migrate-existing-archive.md)
 
+-   :material-subtitles-outline:{ .lg .middle } __Subtitle search & MCP (opt-in)__
+
+    ---
+
+    Index `.vtt`/`.srt` sidecars or run optional local Whisper/MLX transcription
+    into a separate SQLite FTS5 database and expose a read-only stdio MCP server.
+
+    [:octicons-arrow-right-24: Subtitle search & MCP](transcript-mcp.md)
+
 </div>
 
 ## The navigation map

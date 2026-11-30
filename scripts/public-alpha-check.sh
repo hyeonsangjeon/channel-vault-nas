@@ -55,10 +55,15 @@ check_public_surface() {
     ".github/ISSUE_TEMPLATE/feature_request.yml"
     ".github/workflows/ci.yml"
     "compose.release.yml"
+    "compose.transcript-mcp.yml"
+    "addons/transcript-mcp/pyproject.toml"
+    "docs/usage/transcript-mcp.md"
+    "docs/usage/transcript-mcp.ko.md"
     "docs/roadmap.md"
     "docs/public-alpha-demo.md"
     "docs/deployment-security.md"
     "scripts/deployment-smoke.sh"
+    "scripts/verify-nas-compat.sh"
     "scripts/capture-public-demo.sh"
     "scripts/capture-user-manual-screenshots.sh"
     "docs/assets/demo/README.md"
@@ -102,6 +107,12 @@ check_public_surface() {
   printf "ok: %s public alpha files present\n" "${#paths[@]}"
 }
 
+check_compose_overlays() {
+  docker compose -f compose.release.yml -f compose.transcript-mcp.yml --profile '*' config --quiet
+  docker compose -f docker-compose.yml -f compose.transcript-mcp.yml --profile '*' config --quiet
+  printf "ok: release and dev compose overlays valid\n"
+}
+
 require_file "backend python" "$BACKEND_PY"
 require_file "ruff" "$BACKEND_RUFF"
 require_file "pytest" "$BACKEND_PYTEST"
@@ -110,9 +121,16 @@ cd "$ROOT_DIR"
 
 run_step "backend lint" "$BACKEND_RUFF" check backend/app backend/tests backend/scripts
 run_step "backend tests" "$BACKEND_PYTEST" backend/tests -q
+run_step "transcript-mcp lint" "$BACKEND_RUFF" check addons/transcript-mcp/src addons/transcript-mcp/tests
+run_step "transcript-mcp tests" env PYTHONPATH="$ROOT_DIR/addons/transcript-mcp/src" "$BACKEND_PYTEST" addons/transcript-mcp/tests -q
 run_step "locale keys" check_locale_keys
 run_step "public repo surface" check_public_surface
-run_step "release script syntax" bash -lc "bash -n scripts/public-alpha-check.sh && bash -n scripts/compose-smoke.sh && bash -n scripts/deployment-smoke.sh && bash -n scripts/capture-public-demo.sh && bash -n scripts/capture-user-manual-screenshots.sh"
+run_step "release script syntax" bash -lc "bash -n scripts/public-alpha-check.sh && bash -n scripts/compose-smoke.sh && bash -n scripts/deployment-smoke.sh && bash -n scripts/verify-nas-compat.sh && bash -n scripts/capture-public-demo.sh && bash -n scripts/capture-user-manual-screenshots.sh"
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  run_step "compose overlay validation" check_compose_overlays
+else
+  printf "\n==> compose overlay validation skipped (docker compose unavailable)\n"
+fi
 run_step "frontend build" bash -lc "cd frontend && npm run build"
 
 if [[ "${CVN_PUBLIC_ALPHA_SKIP_BROWSER:-false}" == "true" ]]; then

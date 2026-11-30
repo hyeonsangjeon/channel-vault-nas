@@ -99,6 +99,11 @@ For LAN/NAS demos, set `CVN_AUTH_TOKEN` and place the app behind a trusted
 reverse proxy or VPN. Keep downloads limited to media you own, are authorized to
 archive, or have already exported from your own account.
 
+## Sibling project & optional add-on
+
+Need a single-URL / playlist download queue with mobile sharing and built-in HTTP MCP collections instead? Use the complementary sibling tool [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) alongside Channel Vault NAS on the same NAS.
+Looking for full-text subtitle search or read-only stdio MCP citations? See the 100% opt-in local Whisper/MLX add-on on [GitHub (`addons/transcript-mcp/`)](https://github.com/hyeonsangjeon/channel-vault-nas/blob/main/docs/usage/transcript-mcp.md); these core Docker Hub images stay lean with zero ML dependencies.
+
 ## Links
 
 - GitHub: <https://github.com/hyeonsangjeon/channel-vault-nas>

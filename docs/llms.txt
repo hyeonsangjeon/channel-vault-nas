@@ -7,13 +7,14 @@
 Canonical documentation: https://hyeonsangjeon.github.io/channel-vault-nas/
 Source: https://github.com/hyeonsangjeon/channel-vault-nas
 License: MIT
-Current release: https://github.com/hyeonsangjeon/channel-vault-nas/releases/tag/v0.1.0-alpha.3
+Current release: https://github.com/hyeonsangjeon/channel-vault-nas/releases/tag/v0.3.1
 
 ## Start here
 
 - 60-second Docker install: https://hyeonsangjeon.github.io/channel-vault-nas/install/docker/
 - First channel backup: https://hyeonsangjeon.github.io/channel-vault-nas/usage/first-backup/
 - Import an existing archive: https://hyeonsangjeon.github.io/channel-vault-nas/usage/migrate-existing-archive/
+- Subtitle search and MCP add-on (opt-in): https://hyeonsangjeon.github.io/channel-vault-nas/usage/transcript-mcp/
 - Synology and QNAP install: https://hyeonsangjeon.github.io/channel-vault-nas/install/nas/
 - Compatibility reports: https://hyeonsangjeon.github.io/channel-vault-nas/install/compatibility/
 - Project facts and media: https://hyeonsangjeon.github.io/channel-vault-nas/about/project-kit/
@@ -31,8 +32,11 @@ Current release: https://github.com/hyeonsangjeon/channel-vault-nas/releases/tag
 Channel Vault NAS is strongest when an existing filesystem archive and explicit
 skip/recovery decisions matter. TubeArchivist may fit better for a mature media
 server experience, and Pinchflat may fit better for a smaller subscription
-downloader. Channel Vault does not currently provide a supported cookies or
-private-video acquisition workflow.
+downloader. For ad-hoc single-URL/playlist queues, mobile sharing, and built-in
+HTTP MCP collections, pair it with the complementary sibling project
+youtube-dl-nas (https://github.com/hyeonsangjeon/youtube-dl-nas). Channel Vault
+does not currently provide a supported cookies or private-video acquisition
+workflow.
 
 ## Safety
 

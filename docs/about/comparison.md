@@ -8,7 +8,25 @@ with on your NAS.
 | You want a polished media server, search, playback, and a large established community | [TubeArchivist](https://github.com/tubearchivist/tubearchivist) |
 | You want a focused subscription downloader with a mature, simple workflow | [Pinchflat](https://github.com/kieraneglin/pinchflat) |
 | You want channel subscriptions and filesystem-oriented downloading | [TubeSync](https://github.com/meeb/tubesync) or [ytdl-sub](https://github.com/jmbannon/ytdl-sub) |
+| You want a compact single-URL/playlist queue with mobile sharing, mounted subtitle phrase search, and built-in HTTP MCP collections | [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) |
 | You already have NAS folders or `archive.txt`, want to inspect skip/missing decisions, value disk-first recovery, and want to track archived videos absent from the channel listing | **Channel Vault NAS** |
+
+## Channel Vault NAS vs. `youtube-dl-nas`
+
+[`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) and Channel
+Vault NAS are **complementary sibling tools** by the same author. They do not
+replace each other and pair well on the same NAS: use `youtube-dl-nas` for
+ad-hoc URLs sent from a phone or browser, and use Channel Vault NAS for
+scheduled, recoverable channel archives.
+
+| Area | [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) | **Channel Vault NAS** |
+| --- | --- | --- |
+| **Primary job** | Single-URL and playlist download queue | Scheduled full-channel incremental archival |
+| **Mobile & quick capture** | Android PWA / HTTP Shortcut, iOS Smart Share v2, desktop bookmarklet | Operations console: register a channel once and let bounded schedules keep it current |
+| **State & recovery** | File-backed JSON state + mounted `/downfolder` scan (no database required) | Disk-first NAS folders + `archive.txt` reuse + rebuildable SQLite index |
+| **Source-change tracking** | Duplicate checks and download history | **Preservation Watch** for source-absent videos + CSV/NDJSON preservation manifest |
+| **Subtitle search & MCP** | Built-in literal phrase search on mounted subtitles + built-in HTTP MCP collections | Opt-in local Whisper/MLX SQLite FTS5 indexing + read-only stdio MCP add-on ([guide](../usage/transcript-mcp.md)) |
+| **Container footprint** | Single Docker container (`modenaf360/youtube-dl-nas`) | Two lean core containers (`-api` + `-web`) + optional Compose overlay for transcript/MCP |
 
 ## Where Channel Vault is strongest
 

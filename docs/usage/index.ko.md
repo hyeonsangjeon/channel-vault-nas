@@ -64,6 +64,15 @@ flowchart LR
 
     [:octicons-arrow-right-24: 가져오기 가이드](migrate-existing-archive.md)
 
+-   :material-subtitles-outline:{ .lg .middle } __자막 검색 & MCP (선택)__
+
+    ---
+
+    기존 `.vtt`/`.srt` 사이드카를 색인하거나 선택적으로 로컬 Whisper/MLX
+    전사를 실행해 별도 SQLite FTS5 DB와 읽기 전용 stdio MCP 서버로 연결합니다.
+
+    [:octicons-arrow-right-24: 자막 검색 & MCP](transcript-mcp.md)
+
 </div>
 
 ## 내비게이션 지도

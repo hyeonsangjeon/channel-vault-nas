@@ -1,0 +1,67 @@
+services:
+  transcript-indexer:
+    profiles:
+      - transcript-index
+    build:
+      context: ./addons/transcript-mcp
+      dockerfile: Dockerfile
+      target: ${CVN_TRANSCRIPT_IMAGE_TARGET:-sidecar}
+    image: ${CVN_TRANSCRIPT_INDEXER_IMAGE:-channel-vault-nas-transcript-indexer:local}
+    command: ["index"]
+    init: true
+    user: "${CVN_TRANSCRIPT_USER:-0:0}"
+    read_only: true
+    network_mode: "${CVN_TRANSCRIPT_INDEXER_NETWORK_MODE:-none}"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    environment:
+      HF_HOME: "${CVN_HF_HOME:-/tmp/hf-cache}"
+      XDG_CACHE_HOME: "${CVN_XDG_CACHE_HOME:-/tmp/xdg-cache}"
+      CVN_DOWNLOAD_DIR: "${CVN_DOWNLOAD_DIR:-/app/downfolder}"
+      CVN_METADATA_DIR: "${CVN_METADATA_DIR:-/app/metadata}"
+      CVN_TRANSCRIPT_DB_PATH: "${CVN_TRANSCRIPT_DB_PATH:-/app/metadata/transcripts.db}"
+      CVN_APP_DB_PATH: "${CVN_APP_DB_PATH-/app/metadata/app.db}"
+      CVN_GENERATED_SUBTITLES_DIR: "${CVN_GENERATED_SUBTITLES_DIR:-}"
+      CVN_TRANSCRIBE_BACKEND: "${CVN_TRANSCRIBE_BACKEND:-none}"
+      CVN_TRANSCRIBE_MODEL: "${CVN_TRANSCRIBE_MODEL:-}"
+      CVN_TRANSCRIBE_LANGUAGE: "${CVN_TRANSCRIBE_LANGUAGE:-}"
+      CVN_TRANSCRIBE_DEVICE: "${CVN_TRANSCRIBE_DEVICE:-cpu}"
+      CVN_TRANSCRIBE_COMPUTE_TYPE: "${CVN_TRANSCRIBE_COMPUTE_TYPE:-int8}"
+      CVN_TRANSCRIPT_WRITE_SIDECAR: "${CVN_TRANSCRIPT_WRITE_SIDECAR:-none}"
+      CVN_TRANSCRIPT_JOURNAL_MODE: "${CVN_TRANSCRIPT_JOURNAL_MODE:-delete}"
+      CVN_TRANSCRIPT_WATCH_INTERVAL_SECONDS: "${CVN_TRANSCRIPT_WATCH_INTERVAL_SECONDS:-0}"
+      CVN_WHISPER_CLI_FLAVOR: "${CVN_WHISPER_CLI_FLAVOR:-openai-whisper}"
+    volumes:
+      - ${CVN_DOWNLOAD_HOST_DIR:-./downfolder}:/app/downfolder:ro
+      - ${CVN_METADATA_HOST_DIR:-./metadata}:/app/metadata:rw
+
+  transcript-mcp:
+    profiles:
+      - transcript-mcp
+    build:
+      context: ./addons/transcript-mcp
+      dockerfile: Dockerfile
+      target: sidecar
+    image: ${CVN_TRANSCRIPT_MCP_IMAGE:-channel-vault-nas-transcript-mcp:local}
+    command: ["mcp"]
+    user: "${CVN_TRANSCRIPT_MCP_USER:-10001:10001}"
+    stdin_open: true
+    tty: false
+    read_only: true
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      CVN_METADATA_DIR: "/app/metadata"
+      CVN_TRANSCRIPT_DB_PATH: "${CVN_TRANSCRIPT_DB_PATH:-/app/metadata/transcripts.db}"
+      CVN_TRANSCRIPT_DB_IMMUTABLE: "${CVN_TRANSCRIPT_DB_IMMUTABLE:-false}"
+    volumes:
+      - ${CVN_TRANSCRIPT_MCP_METADATA_HOST_DIR:-${CVN_METADATA_HOST_DIR:-./metadata}}:/app/metadata:ro

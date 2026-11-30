@@ -87,7 +87,22 @@ honest about where other tools are stronger:
 | A polished media server with in-app playback and a large community | [TubeArchivist](https://github.com/tubearchivist/tubearchivist) |
 | A simple, mature subscription downloader | [Pinchflat](https://github.com/kieraneglin/pinchflat) |
 | Channel subscriptions with filesystem-oriented downloading | [TubeSync](https://github.com/meeb/tubesync) · [ytdl-sub](https://github.com/jmbannon/ytdl-sub) |
+| A compact single-URL / playlist download queue with mobile sharing and HTTP MCP collections | [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) |
 | **Disk-first channel archiving that reuses existing media, makes `archive.txt` decisions visible, and flags saved videos absent from the source listing** | **Channel Vault NAS** |
+
+### Channel Vault NAS vs. `youtube-dl-nas`
+
+Both projects are **complementary sibling tools** by the same author and pair
+cleanly on one NAS: send one-off links from your phone to `youtube-dl-nas`, and
+keep long-lived channel vaults backed up automatically in Channel Vault NAS.
+
+| Dimension | [`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) | **Channel Vault NAS** |
+| --- | --- | --- |
+| **Core workflow** | Single-URL and playlist download queue | Scheduled full-channel incremental archival |
+| **Quick capture & mobile** | Android PWA / HTTP Shortcut, iOS Smart Share v2, desktop bookmarklet | Archive operations console; register a channel once and run schedules |
+| **State & recovery** | File-backed JSON queue state + mounted `/downfolder` scan (no DB required) | Disk-first NAS folders + `archive.txt` reuse + rebuildable SQLite index |
+| **Source-change visibility** | Duplicate detection and download history | **Preservation Watch** for source-absent videos + CSV/NDJSON manifest export |
+| **Subtitle search & AI / MCP** | Built-in mounted subtitle phrase search + built-in HTTP MCP collections | Opt-in local Whisper/MLX SQLite FTS5 indexer + read-only stdio MCP add-on (`addons/transcript-mcp/`) |
 
 Full breakdown: [Is it for me?](docs/about/comparison.md)
 
@@ -139,6 +154,26 @@ thread](docs/install/compatibility.md) before installing on new hardware.
 The filesystem is durable data. The database is the index and operation log.
 That means a future rescan can rebuild library state from media and sidecars
 instead of forcing a second download.
+
+## Optional Add-on: Local Subtitle Search & MCP (`addons/transcript-mcp/`)
+
+Need full-text search across archived channel transcripts or timestamped
+citations inside Claude Desktop, GitHub Copilot CLI, or Cursor?
+
+- **100% opt-in.** Core `channel-vault-nas-api` and `channel-vault-nas-web`
+  Docker images stay lean with zero ML dependencies, and `metadata/app.db` is
+  never touched.
+- **Sidecars first, local transcription optional.** Existing `yt-dlp` `.vtt`
+  and `.srt` sidecars index immediately with zero third-party Python
+  dependencies. For videos missing subtitles, optionally run local Apple Silicon
+  MLX (`mlx-whisper`), Linux NAS CPU/CUDA (`faster-whisper`), or external
+  `whisper-cli` transcription.
+- **Read-only stdio MCP server.** `cvn-transcript mcp` serves 5 read-only tools
+  with timestamped YouTube citations over a dedicated, rebuildable
+  `metadata/transcripts.db` SQLite FTS5 index, opening no network port and never
+  accessing `downfolder/`.
+
+Setup and client configs: [Subtitle search & MCP (opt-in)](docs/usage/transcript-mcp.md)
 
 ## Registry Links
 
@@ -838,6 +873,7 @@ through the `Docs Pages` workflow.
 - [Documentation site](https://hyeonsangjeon.github.io/channel-vault-nas/)
 - [Install guide](https://hyeonsangjeon.github.io/channel-vault-nas/install/) ([한국어](https://hyeonsangjeon.github.io/channel-vault-nas/ko/install/))
 - [Usage manual](https://hyeonsangjeon.github.io/channel-vault-nas/usage/) ([한국어](https://hyeonsangjeon.github.io/channel-vault-nas/ko/usage/))
+- [Subtitle search & MCP (opt-in)](docs/usage/transcript-mcp.md) ([한국어](docs/usage/transcript-mcp.ko.md))
 - [Product Brief (EN)](docs/product-brief.en.md)
 - [Product Brief (KO)](docs/product-brief.md)
 - [Architecture](docs/architecture.md)
@@ -876,11 +912,14 @@ For each guarded public release:
 
 ## Relationship To youtube-dl-nas
 
-This repository is a new product line. It is not a drop-in replacement for
-`youtube-dl-nas` v1 and does not take over the existing
+[`youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas) and Channel
+Vault NAS are complementary sibling tools by the same author. Channel Vault NAS
+is not a drop-in replacement for `youtube-dl-nas` v1 and does not change the
 `modenaf360/youtube-dl-nas:latest` Docker image.
 
-The new app reuses proven platform patterns from
-[`hyeonsangjeon/youtube-dl-nas`](https://github.com/hyeonsangjeon/youtube-dl-nas)
-but changes the product model from a URL download queue to a channel archive
-app.
+Use `youtube-dl-nas` when you want a compact single-URL/playlist queue, mobile
+sharing, mounted subtitle phrase search, and built-in HTTP MCP collections. Use
+Channel Vault NAS for scheduled channel backups, `archive.txt` and NAS-folder
+reuse, Preservation Watch, disk-first SQLite recovery, and opt-in local
+Whisper/MLX FTS5 + stdio MCP archive search. Both run side by side on the same
+NAS.
